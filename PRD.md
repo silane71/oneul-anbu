@@ -142,7 +142,7 @@ AI가 지킬 규칙
 **API 키 관리 방법**
 
 - 모든 키와 비밀번호는 `my-app/.env` 파일에만 저장한다. 이 파일은 `.gitignore`에 등록되어 있어 GitHub에 올라가지 않는다.
-- 앱이 쓰는 값은 Supabase의 **Project URL**과 **publishable 키** 두 가지다. 둘 다 공개되어도 되는 값이라 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`라는 이름을 쓴다.
+- 앱이 쓰는 값은 Supabase의 **Project URL**과 **publishable 키**, 그리고 비밀 주소용 `ACCESS_SECRET` 세 가지다. 앞의 둘은 공개되어도 되는 값이라 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`라는 이름을 쓴다.
 - Supabase의 secret(service_role) 키는 가져오지도, 저장하지도 않는다.
 - 비밀 값(`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` 등)은 서버나 작업 도구에서만 쓰고, 화면 코드나 `NEXT_PUBLIC_`으로 시작하는 변수에는 넣지 않는다.
 - 대상자 화면과 현황판의 비밀 주소는 서버 전용 비밀 값 `ACCESS_SECRET`으로 만든다. 주소는 `npm run links`로 터미널에서만 확인하고, 비밀번호처럼 다룬다.
@@ -169,7 +169,12 @@ AI가 지킬 규칙
 **Next.js**
 
 - 역할: 화면(대상자 버튼, 확인자 현황판)과 서버 쪽 코드(응답 기록 저장·조회 API)를 한 프로젝트에서 함께 처리한다.
-- 고정 이유: STEP 1에서 `my-app` 폴더에 이미 설치했고, Part 5에서 Vercel로 배포할 예정이므로 지금 구성을 그대로 이어 가기 위함이다.
+- 고정 이유: STEP 1에서 `my-app` 폴더에 이미 설치했고, Vercel로 그대로 배포할 수 있어 지금 구성을 이어 가기 위함이다.
+
+**Vercel (배포)**
+
+- 역할: 완성한 앱을 인터넷에 올려 휴대폰·PC 어디서나 열 수 있게 한다. 접속 주소: https://oneul-anbu-phi.vercel.app
+- Vercel 환경변수에는 앱이 쓰는 3개(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ACCESS_SECRET`)만 넣는다.
 
 **Supabase (데이터베이스, 무료 플랜, 서울 지역)**
 
