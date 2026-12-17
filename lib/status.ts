@@ -17,6 +17,21 @@ export function parseDeadline(value: string | undefined): number {
   return 18 * 60;
 }
 
+// 분을 "18:00" 형식으로 바꾼다 (현황판에 마감 시각을 보여 줄 때 쓴다)
+export function formatDeadline(minutes: number): string {
+  const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const minute = String(minutes % 60).padStart(2, "0");
+  return `${hour}:${minute}`;
+}
+
+// 현황판 정렬 순서: 미응답 → 대기 중 → 늦은 응답 → 응답 (PLAN 6번)
+export const STATUS_ORDER: Record<Status, number> = {
+  missed: 0,
+  waiting: 1,
+  late: 2,
+  responded: 3,
+};
+
 // 오늘 응답 시각(없으면 null)과 지금 시각, 마감 시각(분)으로 상태를 정한다
 export function getStatus(
   checkedInAt: Date | null,
