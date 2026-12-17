@@ -13,13 +13,13 @@ type ViewState =
 // 서버가 10초 안에 답하지 않으면 실패로 본다
 const TIMEOUT_MS = 10_000;
 
-export default function CheckInButton({ residentId }: { residentId: string }) {
+export default function CheckInButton({ token }: { token: string }) {
   const [view, setView] = useState<ViewState>({ kind: "loading" });
 
   // 화면을 열면 오늘 이미 응답했는지 먼저 확인한다
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/checkin?id=${encodeURIComponent(residentId)}`, {
+    fetch(`/api/checkin?token=${encodeURIComponent(token)}`, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
@@ -36,7 +36,7 @@ export default function CheckInButton({ residentId }: { residentId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [residentId]);
+  }, [token]);
 
   async function handleClick() {
     setView({ kind: "saving" });
@@ -44,7 +44,7 @@ export default function CheckInButton({ residentId }: { residentId: string }) {
       const res = await fetch("/api/checkin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: residentId }),
+        body: JSON.stringify({ token }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!res.ok) throw new Error("저장 실패");

@@ -75,7 +75,7 @@
 
 AI가 지킬 규칙
 
-- 대상자마다 전용 주소를 둔다. (예: `/check/a`, `/check/b`)
+- 대상자마다 추측할 수 없는 비밀 주소를 둔다. (예: `/check/<무작위 토큰>`. `/check/a`처럼 추측할 수 있는 주소는 쓰지 않는다)
 - 버튼은 화면 한가운데에 두고, 높이는 최소 80px, 글자 크기는 최소 24px로 한다.
 - 한 화면에 버튼은 "오늘 괜찮아요" 1개만 둔다.
 - 하루는 자정(00:00)을 기준으로 나누고, 같은 날 여러 번 눌러도 응답은 1건으로만 기록한다.
@@ -145,7 +145,13 @@ AI가 지킬 규칙
 - 앱이 쓰는 값은 Supabase의 **Project URL**과 **publishable 키** 두 가지다. 둘 다 공개되어도 되는 값이라 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`라는 이름을 쓴다.
 - Supabase의 secret(service_role) 키는 가져오지도, 저장하지도 않는다.
 - 비밀 값(`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` 등)은 서버나 작업 도구에서만 쓰고, 화면 코드나 `NEXT_PUBLIC_`으로 시작하는 변수에는 넣지 않는다.
-- Vercel로 배포할 때는 `NEXT_PUBLIC_SUPABASE_URL`과 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 Vercel의 환경변수 설정에 넣는다.
+- 대상자 화면과 현황판의 비밀 주소는 서버 전용 비밀 값 `ACCESS_SECRET`으로 만든다. 주소는 `npm run links`로 터미널에서만 확인하고, 비밀번호처럼 다룬다.
+- Vercel로 배포할 때는 `.env` 전체를 올리지 않고, 앱이 쓰는 3개만 Vercel의 환경변수 설정에 넣는다: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ACCESS_SECRET`. 작업용 토큰(`GITHUB_TOKEN`, `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `OPENAI_API_KEY`, `SUPABASE_DB_PASSWORD`)은 넣지 않는다.
+
+**누가 무엇을 할 수 있나 (앱)**
+
+- 대상자 비밀 주소를 아는 사람만 그 대상자의 안부 버튼을 누를 수 있다.
+- 현황판 비밀 주소를 아는 사람만 현황판과 상태 API(`/api/status`)를 볼 수 있다.
 
 **데이터 접근 규칙 (RLS)**
 

@@ -7,7 +7,8 @@
 - **오늘안부**: 혼자 사는 노인과 1인 가구가 매일 버튼 한 번으로 안부를 알리고, 돌봄 담당자·가족이 응답 현황판에서 미응답자를 확인하는 웹앱이다.
 - 기획 내용은 `PRD.md`가 기준이다. 기능을 만들거나 바꾸기 전에 `PRD.md`를 먼저 읽고, PRD에 없는 기능(특히 6번 "비범위")은 만들지 않는다.
 - 만들 기능은 두 가지(Must)뿐이다.
-  - Must 1: 대상자용 안부 버튼 화면 (대상자별 전용 주소, 예: `/check/a`)
+  - Must 1: 대상자용 안부 버튼 화면 (대상자별 비밀 주소 `/check/<토큰>`)
+  - 대상자·현황판 주소의 토큰은 `lib/access.ts`가 `.env`의 `ACCESS_SECRET`으로 만들고 서버에서 확인한다. 추측 가능한 id(a~e)로 접근하는 길을 다시 만들지 않는다. 주소 확인은 `npm run links`.
   - Must 2: 확인자용 응답 현황판 화면
 - 각 기능의 "AI가 지킬 규칙"(버튼 크기, 마감 시간 18:00, 한국 시간 기준, 서버 시각 기록 등)은 `PRD.md` 5번을 그대로 따른다.
 
@@ -64,6 +65,8 @@
   - 예: Supabase를 쓸 상황이 생기면 Supabase CLI를 설치해 `.env`의 `SUPABASE_ACCESS_TOKEN`으로 작업한다.
   - 예: Vercel 작업(배포 등)이 필요하면 Vercel CLI를 설치해 `.env`의 `VERCEL_TOKEN`으로 인증해 작업한다.
 - 비밀 값은 서버 쪽 코드에서만 읽고, 화면 코드나 `NEXT_PUBLIC_`으로 시작하는 변수에는 넣지 않는다. (`NEXT_PUBLIC_`은 Supabase URL·publishable 키처럼 공개되어도 되는 값에만 쓴다)
+- Vercel에 배포할 때는 `.env` 전체를 올리지 않는다. 앱이 쓰는 3개만 Vercel 환경변수에 넣는다: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ACCESS_SECRET`. 작업용 토큰(`GITHUB_TOKEN`, `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `OPENAI_API_KEY`, `SUPABASE_DB_PASSWORD`)은 넣지 않는다.
+- `npm run links`로 나오는 비밀 주소는 채팅에 출력하지 않는다. 확인할 때는 토큰 부분을 가린다.
 
 ## 서브에이전트
 

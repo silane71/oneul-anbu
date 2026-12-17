@@ -38,7 +38,7 @@ const STATUS_STYLE: Record<Status, { label: string; row: string; badge: string }
   },
 };
 
-export default function StatusBoard() {
+export default function StatusBoard({ token }: { token: string }) {
   const [data, setData] = useState<StatusData | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -47,7 +47,10 @@ export default function StatusBoard() {
 
     async function load() {
       try {
-        const res = await fetch("/api/status", { cache: "no-store" });
+        const res = await fetch("/api/status", {
+          cache: "no-store",
+          headers: { "x-dashboard-token": token },
+        });
         if (!res.ok) throw new Error("불러오기 실패");
         const next = (await res.json()) as StatusData;
         if (!cancelled) {
@@ -66,7 +69,7 @@ export default function StatusBoard() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [token]);
 
   if (!data) {
     return (
