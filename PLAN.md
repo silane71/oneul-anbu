@@ -59,11 +59,11 @@
 
 - 1번: `app/layout.tsx`의 `lang="ko"`, `metadata` 제목 변경. `app/page.tsx`를 안내 화면으로 교체. 기본 이미지(`public/*.svg`)는 쓰지 않으면 삭제.
 - 2번: `lib/time.ts`에 `Asia/Seoul` 기준 날짜 키(`YYYY-MM-DD`)와 시:분 계산(`Intl.DateTimeFormat`). `lib/status.ts`에 상태 판정(응답 시각, 현재 시각, 마감 시각 → 상태). 마감 시각은 `.env`의 `DEADLINE`(기본 `18:00`, 테스트용 설정), 서버에서만 읽는다.
-- 2~3번 테스트: `tests/*.test.ts`를 Node 내장 `node --test`로 실행(Node 26은 TypeScript를 바로 실행). `package.json`에 `"test": "node --test"` 추가. 테스트에서 `.ts` 확장자를 붙여 import하므로 `tsconfig.json`에 `allowImportingTsExtensions: true` 추가(이미 `noEmit: true`라 허용됨).
+- 2~3번 테스트: `tests/*.test.ts`를 Node 내장 `node --test`로 실행(Node 26은 TypeScript를 바로 실행). `package.json`에 `"test": "node --test \"tests/**/*.test.ts\""`와 `"type": "module"` 추가. 테스트에서 `.ts` 확장자를 붙여 import하므로 `tsconfig.json`에 `allowImportingTsExtensions: true` 추가(이미 `noEmit: true`라 허용됨).
 - 3번: `lib/residents.ts`(A~E 가명), `lib/store.ts`(저장 함수 `saveCheckIn`, `getCheckIns` 두 개만 밖에 노출). 개발 서버 새로고침에도 유지되도록 메모리 저장은 `globalThis`에 둔다.
-- 4번: `app/api/checkin/route.ts`(POST: 대상자 id → 서버 시각으로 저장, 이미 있으면 기존 시각 반환), `app/api/status/route.ts`(GET: 오늘 대상자별 상태). Route Handler 작성 전 `node_modules/next/dist/docs/01-app/`의 안내 확인.
-- 5번: `app/check/[id]/page.tsx`. 버튼 높이 80px 이상, 글자 24px 이상, 화면 가운데. 저장 성공 응답을 받은 뒤에만 1초 이내에 "확인되었습니다"를 보여 주고, 실패(네트워크 오류·서버 오류)하면 "다시 눌러 주세요"를 보여 준다. 휴대폰 크기 화면(폭 375px)에서도 확인한다.
-- 6번: `app/dashboard/page.tsx`. 정렬: 미응답 → 대기 중 → 늦은 응답 → 응답. 60초마다 다시 불러오기.
+- 4번: `app/api/checkin/route.ts`(GET: 오늘 이미 응답했는지 조회, POST: 대상자 id → 서버 시각으로 저장, 이미 있으면 기존 시각 반환), `app/api/status/route.ts`(GET: 오늘 대상자별 상태). Route Handler 작성 전 `node_modules/next/dist/docs/app/`의 안내 확인.
+- 5번: `app/check/[id]/page.tsx`(인사말), `app/check/[id]/check-in-button.tsx`(버튼과 결과 메시지). 버튼 높이 80px 이상, 글자 24px 이상, 화면 가운데. 저장 성공 응답을 받은 뒤에만 1초 이내에 "확인되었습니다"를 보여 주고, 실패(네트워크 오류·서버 오류)하면 "다시 눌러 주세요"를 보여 준다. 휴대폰 크기 화면(폭 375px)에서도 확인한다.
+- 6번: `app/dashboard/page.tsx`(제목), `app/dashboard/status-board.tsx`(목록과 1분 새로 고침). 정렬: 미응답 → 대기 중 → 늦은 응답 → 응답. 60초마다 다시 불러오기.
 - 7번: Supabase CLI로 `supabase/migrations`의 표(`checkins`: 날짜·대상자 id·응답 시각, 날짜+대상자당 1건)와 접근 규칙(RLS: 읽기·추가만 허용)을 적용한다. `lib/store.ts` 내부만 Supabase REST 호출로 교체하고, 키는 `.env`에서 읽으며 값을 화면이나 채팅에 출력하지 않는다. 같은 날 다시 저장하면(중복) 처음 시각을 돌려준다. 접속 정보가 없는 자동 테스트에서는 메모리 저장을 그대로 쓴다.
 
 ## 설계 요약
@@ -78,7 +78,7 @@
 
 **데이터 흐름 (입력 → 처리 → 출력)**
 
-- 대상자: 버튼 누름 → 서버가 한국 시간 기준 날짜와 시각을 기록(같은 날 이미 있으면 그대로 둠) → 화면에 "확인되었습니다 (시각)"
+- 대상자: 버튼 누름 → 데이터베이스가 한국 시간 기준 날짜와 시각을 기록(같은 날 이미 있으면 그대로 둠) → 화면에 "확인되었습니다 (시각)"
 - 확인자: 현황판 열기(1분마다 자동) → 서버가 오늘 기록과 마감 시각으로 대상자별 상태 계산 → 색과 순서가 정해진 목록
 
 **기술 선택**
