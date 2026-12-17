@@ -3,7 +3,7 @@
 혼자 사는 어르신과 1인 가구가 **매일 버튼 한 번**으로 "오늘 괜찮아요"를 알리고,
 돌봄 담당자·가족은 **응답 현황판**에서 연락이 필요한 사람을 바로 찾는 웹앱입니다.
 
-- 접속 주소: https://oneul-anbu.vercel.app
+- 접속 주소: https://oneul-anbu-phi.vercel.app
 - 기획서: [PRD.md](PRD.md) · 구현 계획: [PLAN.md](PLAN.md)
 
 ## 왜 만들었나
@@ -37,7 +37,7 @@
 주소는 프로젝트 폴더에서 아래 명령으로 확인합니다. 나온 주소는 비밀번호처럼 다뤄 주세요.
 
 ```bash
-npm run links -- https://oneul-anbu.vercel.app
+npm run links -- https://oneul-anbu-phi.vercel.app
 ```
 
 > 실습용 프로젝트라 대상자는 "대상자 A~E" 가상 샘플 5명만 사용합니다. 실제 개인정보는 넣지 않습니다.
