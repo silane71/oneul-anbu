@@ -31,7 +31,9 @@
 
 - 기술 스택은 PRD에 정한 대로 Next.js로 고정한다. 다른 프레임워크로 바꾸거나 마이그레이션을 제안하지 않는다.
 - 언어는 TypeScript, 스타일은 Tailwind CSS, 검사는 ESLint를 쓴다. (설치된 그대로 쓴다)
-- 응답 기록 저장소는 PRD 8번에 정한 Upstash Redis(Vercel Marketplace에서 연결)를 쓴다.
+- 응답 기록 저장소는 PRD 8번에 정한 Supabase를 쓴다. (프로젝트 `oneul-anbu`, 서울 지역)
+  - 표 구조와 접근 규칙(RLS)은 `supabase/migrations`에 SQL 파일로 남기고, Supabase CLI(`npx supabase db push --remote`)로 적용한다.
+  - 앱은 `.env`의 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`로 접속한다. secret(service_role) 키는 쓰지 않는다.
 - 배포는 Vercel을 사용한다.
 - 설치된 Next.js는 학습 자료와 다를 수 있으므로, 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 안내를 확인한다.
 - Next.js 버전 업그레이드는 먼저 사용자에게 묻고, 허락을 받은 뒤에만 한다.
@@ -61,7 +63,7 @@
 - 외부 서비스 인증이 필요하면 토큰 값을 사용자에게 묻거나 채팅에 출력하지 말고, `.env`에 있는 값을 읽어서 사용한다.
   - 예: Supabase를 쓸 상황이 생기면 Supabase CLI를 설치해 `.env`의 `SUPABASE_ACCESS_TOKEN`으로 작업한다.
   - 예: Vercel 작업(배포 등)이 필요하면 Vercel CLI를 설치해 `.env`의 `VERCEL_TOKEN`으로 인증해 작업한다.
-- 비밀 값은 서버 쪽 코드에서만 읽고, 화면 코드나 `NEXT_PUBLIC_`으로 시작하는 변수에는 넣지 않는다.
+- 비밀 값은 서버 쪽 코드에서만 읽고, 화면 코드나 `NEXT_PUBLIC_`으로 시작하는 변수에는 넣지 않는다. (`NEXT_PUBLIC_`은 Supabase URL·publishable 키처럼 공개되어도 되는 값에만 쓴다)
 
 ## 서브에이전트
 
